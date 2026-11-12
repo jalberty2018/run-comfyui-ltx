@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Build
-export BUILD_TAG=23102026
+export BUILD_TAG=12112026
 
 # Generate a fresh identifier for this script execution, including container restarts.
 echo "▶️ Pod run-comfyui-ltx started"
@@ -669,7 +669,6 @@ download_model_HF() {
     # ----------- SUCCESS ----------
     if [[ $rc -eq 0 ]]; then
         echo "✅ HF download completed"
-        sleep 1
         return 0
     fi
 
@@ -736,7 +735,6 @@ download_generic_HF() {
     # ----------- SUCCESS ----------
     if [[ $rc -eq 0 ]]; then
         echo "✅ HF download completed"
-        sleep 1
         return 0
     fi
 
@@ -842,18 +840,15 @@ download_workflow() {
     local filepath="${dest_dir}${filename}"
 
     if [[ -f "$filepath" ]]; then
-        echo "⏭️  [SKIP] $filename already exists"
         return 0
     fi
-
-    echo "ℹ️ [DOWNLOAD] Fetching $filename ..."
 
     if ! run_wget_download -P "$dest_dir" "$url"; then
         echo "⚠️ Download model workflow failed: $url"
         return 0
     fi
 
-    echo "[DONE] Downloaded $filename"
+    echo "✅ [DONE] Downloaded $filename"
 
     case "$filename" in
         *.zip)
@@ -881,12 +876,8 @@ download_workflow() {
             7z x -y -o"$dest_dir" "$filepath" >/dev/null 2>&1 || \
                 echo "⚠️  Failed to extract $filename"
             ;;
-        *)
-            echo "[INFO] No extraction needed for $filename"
-            ;;
     esac
 
-    sleep 1
     return 0
 }
 
@@ -909,7 +900,6 @@ download_media() {
 
     # Skip if file already exists
     if [[ -f "$filepath" ]]; then
-        echo "⏭️  [SKIP] $filename already exists in ComfyUI/input"
         return 0
     fi
 
@@ -922,7 +912,6 @@ download_media() {
         rm -f "$filepath"
     fi
 
-    sleep 1
     return 0
 }
 
@@ -1261,7 +1250,7 @@ echo "ℹ️ llama-cpp check"
 
 # Native llama.cpp diagnostics.
 LLAMA_CLI_PATH="$(command -v llama-cli 2>/dev/null || true)"
-LLAMA_SERVER_PATH="${MINIMAX_H3_LLAMA_SERVER:-$(command -v llama-server 2>/dev/null || true)}"
+LLAMA_SERVER_PATH="${LTX_H3_LLAMA_SERVER:-$(command -v llama-server 2>/dev/null || true)}"
 
 if [[ -n "$LLAMA_CLI_PATH" && -x "$LLAMA_CLI_PATH" ]]; then
     echo "llama.cpp CLI found: $LLAMA_CLI_PATH"
@@ -1274,7 +1263,7 @@ if [[ -n "$LLAMA_SERVER_PATH" && -x "$LLAMA_SERVER_PATH" ]]; then
     echo "llama.cpp server found: $LLAMA_SERVER_PATH"
     "$LLAMA_SERVER_PATH" --version || echo "⚠️ llama-server version check failed"
 else
-    echo "❌ llama.cpp server not found via MINIMAX_H3_LLAMA_SERVER or PATH"
+    echo "❌ llama.cpp server not found via LTX_H3_LLAMA_SERVER or PATH"
 fi
 
 # Keep the container running
