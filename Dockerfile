@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # run-comfyui-ltx
-FROM ls250824/comfyui-runtime3:10112026
+FROM ls250824/comfyui-runtime3:15122026
 
 # Set Working Directory
 WORKDIR /ComfyUI
@@ -36,7 +36,7 @@ RUN set -eux; GIT_TERMINAL_PROMPT=0 git -c http.version="$GIT_HTTP_VERSION" clon
 RUN set -eux; \
     export GIT_TERMINAL_PROMPT=0; \
     git -c http.version="$GIT_HTTP_VERSION" clone \
-      --depth=1 --filter=blob:none --no-checkout \
+      --depth=1 --branch v1.2.9 --filter=blob:none --no-checkout \
       https://github.com/willmiao/ComfyUI-Lora-Manager.git; \
     git -C ComfyUI-Lora-Manager -c http.version="$GIT_HTTP_VERSION" \
       sparse-checkout set --no-cone \
@@ -224,7 +224,7 @@ EXPOSE 8188 9000
 # Licenses differ by component; see THIRD_PARTY_NOTICES.md.
 # Clear any inherited blanket license label for the assembled image.
 # Labels
-LABEL org.opencontainers.image.title="ComfyUI 0.45.0 for LTX-2.x inference" \
+LABEL org.opencontainers.image.title="ComfyUI 0.49.1 for LTX-2.x inference" \
       org.opencontainers.image.description="ComfyUI + internal manager + flash-attn + sageattention + onnxruntime-gpu + torch_generic_nms + code-server + civitai downloader + huggingface_hub + custom_nodes" \
       org.opencontainers.image.source="https://hub.docker.com/r/ls250824/run-comfyui-ltx" \
       org.opencontainers.image.licenses=""
